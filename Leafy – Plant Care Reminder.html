@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leafy – Plant Care Reminder</title>
+<meta name="claude:search" content="Leafy is a plant care reminder web app. People add their plants, see today’s watering and fertilizing tasks, mark them done, and browse a library of care guides for sunlight, water and temperature. Colourful, rounded, works on phone and desktop. Similar to a garden planner or plant tracker app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eefaf0;--card:#fff;--ink:#17321f;--mut:#5d7b66;--line:#dcefe0;--g:#2fbf71;--g2:#0e8a4f;--sun:#ffc43d;--coral:#ff6b6b;--sky:#3db9f5;--lav:#9b8cff;--pink:#ff8fc7;
+--t0:#e3f8e9;--t1:#fff1c9;--t2:#dff3ff;--t3:#ece8ff;--t4:#ffe0e0;--t5:#ffe4f3;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b13;--card:#162a1d;--ink:#e9f7ee;--mut:#93b59f;--line:#244131;--t0:#1d3a28;--t1:#3a3218;--t2:#17323f;--t3:#2a2650;--t4:#44242a;--t5:#41243a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b13;--card:#162a1d;--ink:#e9f7ee;--mut:#93b59f;--line:#244131;--t0:#1d3a28;--t1:#3a3218;--t2:#17323f;--t3:#2a2650;--t4:#44242a;--t5:#41243a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.15}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:6px;background:var(--card);border-right:2px solid var(--line)}
+.logo{font:800 28px "Baloo 2";color:var(--g2);margin:0 8px 18px}
+.logo span{background:linear-gradient(90deg,var(--g),var(--sky),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;font-weight:800;color:var(--mut);text-align:left}
+nav button b{font-size:20px}
+nav button.on{background:var(--g);color:#fff;box-shadow:0 6px 0 var(--g2)}
+nav .sp{flex:1}
+main{padding:28px clamp(16px,4vw,44px) 60px;max-width:1100px;width:100%}
+.hero{border-radius:32px;padding:28px;color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,#16a85f,#2fd0a0 55%,#3db9f5)}
+.hero h1{font-size:clamp(28px,5vw,42px)}
+.hero p{opacity:.95;max-width:34ch}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:800 30px/1 "Baloo 2"}
+.ring small{display:block;font:700 12px Nunito;opacity:.9}
+.btn{padding:11px 20px;border-radius:999px;font-weight:800;background:var(--sun);color:#3b2b00;box-shadow:0 4px 0 #d9a21c}
+.btn.g{background:var(--g);color:#fff;box-shadow:0 4px 0 var(--g2)}
+.btn.o{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+h2{font-size:26px;margin:30px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--card);border-radius:26px;padding:18px;border:2px solid var(--line)}
+.card.c0{background:var(--t0)}.card.c1{background:var(--t1)}.card.c2{background:var(--t2)}.card.c3{background:var(--t3)}.card.c4{background:var(--t4)}.card.c5{background:var(--t5)}
+.emo{font-size:44px;line-height:1}
+.row{display:flex;gap:12px;align-items:center}
+.task{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:12px 14px;border:2px solid var(--line);margin-bottom:10px}
+.task .emo{font-size:34px;width:60px;height:60px;border-radius:20px;display:grid;place-items:center}
+.task .t{flex:1;min-width:0}.task b{display:block}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff}
+.w{background:var(--sky)}.f{background:var(--lav)}.late{background:var(--coral)}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:12px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sky),var(--g))}
+.bar.low i{background:linear-gradient(90deg,var(--coral),var(--sun))}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.facts div{background:rgba(255,255,255,.55);border-radius:14px;padding:8px 10px;font-size:14px;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .facts div{background:rgba(255,255,255,.07)}}
+.facts small{display:block;font-weight:600;color:var(--mut)}
+.empty{text-align:center;padding:36px 16px;border:3px dashed var(--line);border-radius:26px;color:var(--mut)}
+.empty .emo{display:block;margin-bottom:8px}
+input,select{font:inherit;width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 14px}
+label{font-weight:800;font-size:14px}
+dialog{border:0;border-radius:28px;padding:24px;width:min(420px,92vw);background:var(--card);color:var(--ink);margin:auto}
+dialog::backdrop{background:rgba(10,30,18,.55)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 14px;border-radius:99px;font-weight:800;font-size:14px;background:var(--t2)}
+.chip:nth-child(2n){background:var(--t1)}.chip:nth-child(3n){background:var(--t3)}.chip:nth-child(5n){background:var(--t5)}
+.tbl{width:100%;border-collapse:collapse}.tbl td{padding:10px 8px;border-bottom:2px solid var(--line)}
+ol.obj{padding-left:22px;display:grid;gap:8px}
+.tip{background:var(--t1);border-radius:24px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+@media (max-width:859px){
+.app{display:block}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:2px solid var(--line);z-index:20;gap:2px}
+nav .logo,nav .sp{display:none}
+nav button{flex-direction:column;gap:0;padding:6px 10px;font-size:12px;border-radius:14px;text-align:center}
+nav button.on{box-shadow:none}
+main{padding-bottom:110px}
+.hero{padding:22px;border-radius:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+const LIB=[
+{k:"tulsi",e:"🌿",n:"Tulsi (Holy basil)",wd:2,fd:30,sun:"Full sun, 6h+",tmp:"20–35°C",tip:"Pinch off flower buds so it keeps growing bushy."},
+{k:"aloe",e:"🌱",n:"Aloe vera",wd:10,fd:60,sun:"Bright, indirect",tmp:"15–30°C",tip:"Let the soil dry out fully. Overwatering rots the roots."},
+{k:"money",e:"🍃",n:"Money plant",wd:5,fd:30,sun:"Low to bright indirect",tmp:"18–30°C",tip:"Wipe the leaves monthly so they can absorb more light."},
+{k:"snake",e:"🪴",n:"Snake plant",wd:14,fd:90,sun:"Low light is fine",tmp:"15–32°C",tip:"Water only when the top 5 cm of soil is dry."},
+{k:"rose",e:"🌹",n:"Rose",wd:2,fd:14,sun:"Full sun, 6h+",tmp:"15–28°C",tip:"Water the soil, not the leaves, to avoid fungus."},
+{k:"hibiscus",e:"🌺",n:"Hibiscus",wd:2,fd:21,sun:"Full sun",tmp:"18–35°C",tip:"Flowers last a day. Remove spent ones to bloom more."},
+{k:"cactus",e:"🌵",n:"Cactus",wd:14,fd:60,sun:"Full sun",tmp:"18–38°C",tip:"Water deeply but rarely, and less in winter."},
+{k:"tomato",e:"🍅",n:"Tomato",wd:2,fd:14,sun:"Full sun, 8h",tmp:"18–30°C",tip:"Give a stake or cage once it passes 30 cm."},
+{k:"mint",e:"🍀",n:"Mint",wd:2,fd:30,sun:"Partial shade",tmp:"15–27°C",tip:"Keep it in its own pot. It spreads fast."},
+{k:"jade",e:"🌳",n:"Jade plant",wd:10,fd:60,sun:"Bright light",tmp:"15–30°C",tip:"Wrinkled leaves mean it is thirsty. Soft leaves mean too much water."}
+];
+const DAY=864e5,$=s=>document.querySelector(s);
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const lib=k=>LIB.find(x=>x.k===k)||LIB[0];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={plants:[],log:[]},view="today",q="",addKey="tulsi";
+try{const r=localStorage.getItem("leafy1");if(r)S=JSON.parse(r)}catch(e){}
+if(!S.plants.length&&!localStorage.getItem("leafy1")){
+const n=Date.now();S.plants=[
+{id:1,k:"tulsi",name:"Tulsi by the window",w:n-3*DAY,f:n-10*DAY},
+{id:2,k:"money",name:"Money plant",w:n-5*DAY,f:n-12*DAY},
+{id:3,k:"aloe",name:"Aloe",w:n-4*DAY,f:n-20*DAY},
+{id:4,k:"rose",name:"Garden rose",w:n-1*DAY,f:n-15*DAY}];save()}
+function save(){try{localStorage.setItem("leafy1",JSON.stringify(S))}catch(e){}}
+const due=(p,t)=>{const L=lib(p.k);return Math.round((sod(p[t])+(t==="w"?L.wd:L.fd)*DAY-sod(Date.now()))/DAY)};
+const tasks=()=>S.plants.flatMap(p=>["w","f"].map(t=>({p,t,d:due(p,t)}))).sort((a,b)=>a.d-b.d);
+const doneToday=()=>S.log.filter(l=>sod(l.t)===sod(Date.now())).length;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+const when=d=>d<0?`${-d} day${d<-1?"s":""} late`:d===0?"Today":d===1?"Tomorrow":`In ${d} days`;
+function taskRow(x,i){const L=lib(x.p.k),w=x.t==="w";
+return `<div class="task"><div class="emo" style="background:var(--t${i%6})">${L.e}</div><div class="t"><b>${esc(x.p.name)}</b>
+<span class="tag ${w?"w":"f"}">${w?"💧 Water":"🌼 Fertilize"}</span> <span class="mut">${when(x.d)}</span></div>
+${x.d<=0?`<button class="btn g" data-a="done" data-id="${x.p.id}" data-t="${x.t}">Done</button>`:""}</div>`}
+function vToday(){
+const T=tasks(),pend=T.filter(x=>x.d<=0),up=T.filter(x=>x.d>0&&x.d<=7),dn=doneToday(),tot=dn+pend.length,pct=tot?dn/tot:1;
+const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+const C=2*Math.PI*54,tip=LIB[new Date().getDate()%LIB.length];
+return `<div class="hero"><div><h1>${g}! 🌤️</h1><p>${pend.length?`${pend.length} thing${pend.length>1?"s":""} to do for your plants today.`:"All plants are happy. Nothing to do today!"}</p>
+<p style="margin-top:14px"><button class="btn" data-a="notif">🔔 Turn on reminders</button></p></div>
+<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="14"/>
+<circle cx="66" cy="66" r="54" fill="none" stroke="#ffd34d" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .6s"/></svg>
+<div><span>${dn}/${tot}<small>done today</small></span></div></div></div>
+<h2>Today’s care</h2>
+${pend.length?pend.map(taskRow).join(""):`<div class="empty"><span class="emo">🎉</span>You’re all caught up. Your plants say thanks.</div>`}
+<h2>Coming up this week</h2>
+${up.length?up.map(taskRow).join(""):`<div class="empty">No tasks in the next 7 days.</div>`}
+<h2>Tip of the day</h2><div class="tip"><span class="emo">${tip.e}</span><div><b>${tip.n}</b><br>${tip.tip}</div></div>`}
+function vPlants(){
+return `<h2>My plants <button class="btn g" data-a="add" data-k="tulsi">+ Add plant</button></h2>
+${S.plants.length?`<div class="grid">${S.plants.map((p,i)=>{const L=lib(p.k),d=due(p,"w"),pct=Math.max(8,Math.min(100,Math.round(100*(d+L.wd)/L.wd)-(d<=0?100:0)+(d<=0?8:0)));
+return `<div class="card c${i%6}"><div class="row"><span class="emo">${L.e}</span><div><h3>${esc(p.name)}</h3><span class="mut">${L.n}</span></div></div>
+<div class="bar ${d<=0?"low":""}"><i style="width:${pct}%"></i></div><div class="mut">Water: ${when(d)} · Fertilize: ${when(due(p,"f"))}</div>
+<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn g" data-a="done" data-id="${p.id}" data-t="w">💧 Water now</button><button class="btn o" data-a="done" data-id="${p.id}" data-t="f">🌼</button><button class="btn o" data-a="del" data-id="${p.id}" aria-label="Remove plant">🗑️</button></div></div>`}).join("")}</div>`
+:`<div class="empty"><span class="emo">🪴</span>No plants yet. Add your first one and get reminders.</div>`}`}
+function vLib(){
+const l=LIB.filter(x=>x.n.toLowerCase().includes(q.toLowerCase()));
+return `<h2>Plant library</h2><input id="q" placeholder="Search plants, e.g. rose" value="${esc(q)}" aria-label="Search plants">
+<div class="grid">${l.map((x,i)=>`<div class="card c${i%6}"><div class="row"><span class="emo">${x.e}</span><h3>${x.n}</h3></div>
+<div class="facts"><div><small>💧 Water</small>Every ${x.wd} days</div><div><small>🌼 Fertilizer</small>Every ${x.fd} days</div><div><small>☀️ Sunlight</small>${x.sun}</div><div><small>🌡️ Temperature</small>${x.tmp}</div></div>
+<p class="mut" style="margin-bottom:12px">${x.tip}</p><button class="btn g" data-a="add" data-k="${x.k}">Add to my plants</button></div>`).join("")||`<div class="empty">No plant matches “${esc(q)}”.</div>`}</div>`}
+function vAbout(){return `<div class="hero" style="background:linear-gradient(120deg,#8a6cff,#ff7eb6 60%,#ffb347)"><div><h1>About Leafy 💚</h1><p>A plant care reminder built to help people keep their plants alive and the world a little greener.</p></div></div>
+<h2>The problem</h2><div class="card c1">People forget to water and maintain plants because of busy schedules and not knowing what each plant needs. Plants dry out and die, and fewer people want to try again.</div>
+<h2>What Leafy does</h2><ol class="obj card c0"><li>Sends timely reminders for watering and maintenance.</li><li>Shows sunlight, water and fertilizer needs for each plant.</li><li>Tracks watering schedules and completed tasks.</li><li>Keeps plants healthy with regular care routines.</li><li>Reduces plant wastage and promotes greenery.</li></ol>
+<h2>Who it helps</h2><div class="chips"><span class="chip">🌱 Beginners</span><span class="chip">🏡 Plant owners</span><span class="chip">⏰ Busy people</span><span class="chip">🌍 The environment</span></div>
+<h2>Built with</h2><div class="chips"><span class="chip">Low cost</span><span class="chip">No extra hardware</span><span class="chip">Simple database</span><span class="chip">Phone &amp; PC</span></div>
+<h2>Team 19 · Island Boys</h2><div class="card c2"><table class="tbl"><tr><td><b>Karna Bharath</b><br><span class="mut">1VA25CI064</span></td><td>Research and app design</td></tr>
+<tr><td><b>Mithun K B</b><br><span class="mut">1VA25CI072</span></td><td>Plant info, database, testing</td></tr>
+<tr><td><b>Nallur Harshith</b><br><span class="mut">1VA25CI073</span></td><td>UI design and reminders</td></tr>
+<tr><td><b>Y N Nikhil</b><br><span class="mut">1VA25CI117</span></td><td>Workflow, docs, testing</td></tr></table>
+<p class="mut" style="margin-top:12px">Guide: Prof. Shwetha B A · CSE (AIML), Sai Vidya Institute of Technology</p></div>`}
+const NAV=[["today","🏡","Today"],["plants","🪴","My plants"],["lib","📖","Library"],["about","💚","About"]];
+function render(){
+$("#nav").innerHTML=`<div class="logo">🍃 <span>Leafy</span></div>`+NAV.map(n=>`<button data-a="nav" data-v="${n[0]}" class="${view===n[0]?"on":""}"><b>${n[1]}</b>${n[2]}</button>`).join("")+`<div class="sp"></div><button data-a="theme"><b>🌗</b>Theme</button>`;
+$("#main").innerHTML={today:vToday,plants:vPlants,lib:vLib,about:vAbout}[view]()}
+function openAdd(k){addKey=k;const d=$("#dlg");
+d.innerHTML=`<h2 style="margin-top:0">Add a plant 🌱</h2><label for="pk">Plant type</label><select id="pk">${LIB.map(x=>`<option value="${x.k}" ${x.k===k?"selected":""}>${x.e} ${x.n}</option>`).join("")}</select>
+<label for="pn">Nickname (optional)</label><input id="pn" placeholder="e.g. Balcony basil" maxlength="30">
+<label for="pw">Last watered</label><select id="pw"><option value="0">Today</option><option value="1">Yesterday</option><option value="3">3 days ago</option><option value="7">A week ago</option></select>
+<div class="row" style="justify-content:flex-end"><button class="btn o" data-a="close">Cancel</button><button class="btn g" data-a="save">Save plant</button></div>`;
+d.showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+if(a==="nav"){view=b.dataset.v;render();scrollTo(0,0)}
+else if(a==="done"){const p=S.plants.find(x=>x.id==b.dataset.id),t=b.dataset.t;p[t]=Date.now();S.log.push({t:Date.now(),id:p.id,ty:t});save();toast(t==="w"?`💧 Watered ${p.name}`:`🌼 Fertilized ${p.name}`);render()}
+else if(a==="del"){const p=S.plants.find(x=>x.id==b.dataset.id);S.plants=S.plants.filter(x=>x!==p);save();toast(`Removed ${p.name}`);render()}
+else if(a==="add")openAdd(b.dataset.k);
+else if(a==="close")$("#dlg").close();
+else if(a==="save"){const k=$("#pk").value,nm=$("#pn").value.trim()||lib(k).n.split(" (")[0],ago=+$("#pw").value;
+S.plants.push({id:Date.now(),k,name:nm,w:Date.now()-ago*DAY,f:Date.now()-ago*DAY});save();$("#dlg").close();view="plants";render();toast(`🌱 Added ${nm}`)}
+else if(a==="theme"){const r=document.documentElement,dark=getComputedStyle(r).colorScheme==="dark";r.dataset.theme=dark?"light":"dark"}
+else if(a==="notif"){try{Notification.requestPermission().then(p=>{if(p==="granted"){toast("🔔 Reminders on");remind()}else toast("Allow notifications in your browser settings")})}catch(x){toast("This browser can’t show notifications")}}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)}});
+function remind(){try{if(Notification.permission==="granted"){const n=tasks().filter(x=>x.d<=0).length;if(n)new Notification("Leafy 🌿",{body:`${n} plant task${n>1?"s":""} due today.`})}}catch(e){}}
+render();remind();
+</script>
+</body>
+</html>
